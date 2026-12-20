@@ -5,12 +5,13 @@
 <meta name="theme-color" content="#1d6f5a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head><body>
 <button id="upd" class="upd ok">● Actualizado</button>
 <header><h1>🏠 My Home</h1><p>Tareas de la casa de Chemari, sin que se te pase ninguna</p></header>
 <nav id="tabs">
 <button data-v="hoy" class="on">Qué toca hoy</button>
+<button data-v="semana">Semana y mes</button>
 <button data-v="zonas">Zonas</button>
 <button data-v="historial">Historial</button>
 <button data-v="datos">Datos</button>
@@ -21,6 +22,14 @@
 <div id="hoy-lista"></div>
 <h3>Próximas</h3>
 <div id="proximas-lista"></div>
+</section>
+<section id="v-semana" class="view">
+<h2>Semana y mes</h2>
+<p class="hint">Así viene repartido el trabajo de Chemari: mira antes de empezar lo que toca cada día. Las tareas vencidas salen hoy, y las siguientes se calculan según su frecuencia.</p>
+<h3>Próximos 7 días</h3>
+<div id="semana-lista"></div>
+<h3>Resumen del mes (próximos 30 días)</h3>
+<div id="mes-lista"></div>
 </section>
 <section id="v-zonas" class="view">
 <h2>Zonas y tareas</h2>
@@ -45,7 +54,7 @@
 </div></section>
 </main>
 <div id="toast"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 window.SYNC_CFG={prefix:'myhome_',file:'myhome.json',app:'My Home',
 keys:['zonas','tareas','historial'],
@@ -53,5 +62,5 @@ syncedLabel:'tus zonas, tareas e historial de hechas',
 secretLabel:'el token',
 onApplied(){if(window.MyHome)MyHome.reload()}};
 </script>
-<script src="sync.js?v=4"></script>
+<script src="sync.js?v=5"></script>
 </body></html>

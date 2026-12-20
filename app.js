@@ -31,8 +31,8 @@ function cargar(){
  if(!zonas){zonas=ZONAS_DEF.map(n=>({id:uid(),nombre:n}));store.set('zonas',zonas)}
  if(!tareas){const h=hoyStr();tareas=TAREAS_DEF.map(([z,n,f],i)=>({id:uid(),nombre:n,
    zona:(zonas.find(x=>x.nombre===z)||zonas[0]).id,frec:f,quien:'Chemari',ultima:addDias(h,-f+(i%Math.min(f,14)))}));store.set('tareas',tareas)}
+ if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
-if(tareas&&!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
 const proxima=t=>t.ultima?addDias(t.ultima,t.frec):hoyStr();
 const estado=t=>{const d=diffDias(proxima(t),hoyStr());return d<0?['vencida','Vencida hace '+(-d)+' día'+(d===-1?'':'s')]:d===0?['hoy','Toca hoy']:d<=2?['pronto','En '+d+' día'+(d===1?'':'s')]:['bien','El '+fmt(proxima(t))]};
@@ -46,6 +46,48 @@ function tarjeta(t,conZona){
   '<span>'+(conZona?esc(zonaNombre(t.zona))+' · ':'')+'cada '+t.frec+' días'+(t.quien?' · '+esc(t.quien):'')+'</span>'+
   '<span class="t-estado">'+txt+' · última vez: '+fmt(t.ultima)+'</span></div>'+
   '<button class="hecha" data-hecha="'+t.id+'">✔ Hecha</button></div>';
+}
+
+const fmtLargo=f=>{const x=new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return x.charAt(0).toUpperCase()+x.slice(1)};
+function distribucion(dias){
+ const hoy=hoyStr(),mapa={};
+ for(let i=0;i<dias;i++)mapa[addDias(hoy,i)]=[];
+ tareas.forEach(t=>{
+  const frec=Math.max(1,parseInt(t.frec)||7);
+  let f=proxima(t);
+  if(diffDias(f,hoy)<0)f=hoy; /* vencida: toca hoy, y de ahí sigue su frecuencia */
+  while(diffDias(f,hoy)<dias){
+   if(mapa[f])mapa[f].push(t);
+   f=addDias(f,frec);
+  }
+ });
+ Object.values(mapa).forEach(l=>l.sort((a,b)=>zonaNombre(a.zona).localeCompare(zonaNombre(b.zona))||a.nombre.localeCompare(b.nombre)));
+ return mapa;
+}
+function listaPlan(l){
+ return l.length?l.map(t=>'<div class="plan-tarea"><b>'+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días</span></div>').join('')
+  :'<p class="hint">Nada este día. 🎉</p>';
+}
+function renderPlan(){
+ const mapa=distribucion(30),hoy=hoyStr();
+ $('#semana-lista').innerHTML=Array.from({length:7},(_,i)=>{
+  const f=addDias(hoy,i),l=mapa[f];
+  const titulo=i===0?'Hoy · '+fmtLargo(f):i===1?'Mañana · '+fmtLargo(f):fmtLargo(f);
+  return '<div class="card dia'+(i===0?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+'</div>';
+ }).join('');
+ let mes='';
+ for(let s=0;s<5;s++){
+  const desde=s*7,hasta=Math.min(desde+6,29);
+  if(desde>29)break;
+  let total=0,diasHtml='';
+  for(let i=desde;i<=hasta;i++){
+   const f=addDias(hoy,i),l=mapa[f];total+=l.length;
+   diasHtml+='<div class="mes-dia"><div class="dia-cab"><b>'+(i===0?'Hoy':fmt(f))+'</b><span class="cuenta">'+l.length+'</span></div>'+
+    (l.length?l.map(t=>'<div class="plan-tarea mini-plan"><span>'+esc(t.nombre)+' <span class="hint">('+esc(zonaNombre(t.zona))+')</span></span></div>').join(''):'<p class="hint">Nada</p>')+'</div>';
+  }
+  mes+='<div class="card semana-resumen"><div class="dia-cab"><h3>Semana '+(s+1)+' · '+fmt(addDias(hoy,desde))+' – '+fmt(addDias(hoy,hasta))+'</h3><span class="cuenta">'+total+(total===1?' tarea':' tareas')+'</span></div>'+diasHtml+'</div>';
+ }
+ $('#mes-lista').innerHTML=mes;
 }
 function render(){
  const orden=[...tareas].sort((a,b)=>proxima(a).localeCompare(proxima(b)));
@@ -68,6 +110,7 @@ function render(){
      :'<p class="hint">Sin tareas en esta zona.</p>')+'</div>';
  }).join('');
  $('#t-zona').innerHTML=zonas.map(z=>'<option value="'+z.id+'">'+esc(z.nombre)+'</option>').join('');
+ renderPlan();
  $('#hist-lista').innerHTML=historial.length?[...historial].reverse().slice(0,100).map(h=>
    '<div class="hist"><span>'+fmt(h.fecha)+'</span><b>'+esc(h.tarea)+'</b><span class="hint">'+esc(h.zona)+(h.quien?' · '+esc(h.quien):'')+'</span></div>').join('')
   :'<p class="hint">Todavía no has marcado ninguna tarea como hecha.</p>';
