@@ -33,7 +33,10 @@ function cargar(){
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
 const proxima=t=>t.ultima?addDias(t.ultima,t.frec):hoyStr();
 const estado=t=>{const d=diffDias(proxima(t),hoyStr());return d<0?['vencida','Vencida hace '+(-d)+' día'+(d===-1?'':'s')]:d===0?['hoy','Toca hoy']:d<=2?['pronto','En '+d+' día'+(d===1?'':'s')]:['bien','El '+fmt(proxima(t))]};
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+const FELICITACIONES=['¡Bien hecho, Chemari! Una menos.','¡Así se hace, Chemari! La casa lo nota.','¡Perfecto, Chemari! Tarea tachada.','¡Grande, Chemari! Constancia pura.','¡Hecho, Chemari! Ni una se te escapa.','¡Bravo, Chemari! Casa en orden, cabeza en orden.','¡Muy bien, Chemari! A por la siguiente.','¡Eso es, Chemari! Disciplina de la buena.','¡Fenómeno, Chemari! Otra cumplida.','¡Genial, Chemari! Tu casa te lo agradece.','¡Vamos, Chemari! Ritmo imparable.','¡Excelente, Chemari! Sin dejarlo para mañana.','¡Crack, Chemari! Así da gusto.','¡Perfecto, Chemari! Un paso más.','¡Bien, Chemari! Lo hecho, hecho está.','¡Ánimo, Chemari! Ya queda menos.','¡Estupendo, Chemari! Orden y limpieza.','¡Sí, Chemari! Cumplido como un reloj.','¡Magnífico, Chemari! Ejemplo en casa.','¡Adelante, Chemari! No hay tarea que se resista.'];
+let ultimaFelicitacion=-1;
+function felicitacion(){let i;do{i=Math.floor(Math.random()*FELICITACIONES.length)}while(i===ultimaFelicitacion);ultimaFelicitacion=i;return FELICITACIONES[i]}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)}
 function tarjeta(t,conZona){
  const[e,txt]=estado(t);
  return '<div class="tarea '+e+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
@@ -72,7 +75,7 @@ document.addEventListener('click',e=>{
        ed=e.target.closest('[data-edit]'),dz=e.target.closest('[data-delzona]');
  if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t)return;
    t.ultima=hoyStr();historial.push({fecha:hoyStr(),tarea:t.nombre,zona:zonaNombre(t.zona),quien:'Chemari'});
-   guardar();toast('✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t)))}
+   guardar();toast(felicitacion()+' ✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t)))}
  if(d){const t=tareas.find(x=>x.id===d.dataset.del);
    if(t&&confirm('¿Borrar la tarea «'+t.nombre+'»?')){tareas=tareas.filter(x=>x.id!==t.id);guardar()}}
  if(ed){const t=tareas.find(x=>x.id===ed.dataset.edit);if(!t)return;
