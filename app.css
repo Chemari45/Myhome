@@ -61,3 +61,20 @@ input:focus,select:focus{outline:3px solid #111;outline-offset:2px}
 .truco p{margin:5px 0;line-height:1.5;color:#222;font-weight:600}
 .ia-truco{background:#fff7bf;border:3px solid #111;border-radius:14px;padding:13px;margin:11px 0}
 @media (max-width:480px){header h1{font-size:34px}.avatar{width:74px;height:74px}h2{font-size:27px}.hecha{min-width:96px;padding:14px 12px}}
+
+.cal{display:grid;gap:8px;margin:14px 0}
+.cal-semana{grid-template-columns:repeat(2,1fr)}
+.cal-semana .cal-dia:first-child{grid-column:span 2}
+.cal-mes{grid-template-columns:repeat(5,1fr)}
+.cal-dia{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid #111;border-radius:14px;padding:9px 4px;box-shadow:4px 4px 0 #111;cursor:pointer;color:#111;font-family:inherit}
+.cal-dia:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+.cal-hoy{background:#fff7bf}
+.cal-sel{background:#111;color:#ffd400}
+.cal-sel .cuenta{background:#ffd400;color:#111}
+.cal-sem{font-size:12px;font-weight:900;text-transform:uppercase}
+.cal-num{font-size:24px;font-weight:900;line-height:1}
+.cal-mesnom{font-size:11px;font-weight:800;text-transform:uppercase;opacity:.75}
+.cal-mini{font-size:11.5px;font-weight:600;line-height:1.3;text-align:center;color:#333}
+.cal-sel .cal-mini{color:#ffd400}
+.cal-cargado{border-width:4px}
+@media (min-width:560px){.cal-semana{grid-template-columns:repeat(4,1fr)}.cal-semana .cal-dia:first-child{grid-column:span 1}.cal-mes{grid-template-columns:repeat(6,1fr)}}

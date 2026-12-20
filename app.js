@@ -68,26 +68,36 @@ function listaPlan(l){
  return l.length?l.map(t=>'<div class="plan-tarea"><b>'+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días</span></div>').join('')
   :'<p class="hint">Nada este día. 🎉</p>';
 }
+let semanaDiaSel=0,mesDiaSel=0;
+const diaCorto=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
+const numDia=f=>new Date(f+'T12:00:00').getDate();
+const mesCorto=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{month:'short'}).replace('.','');
+function detalleDia(f,l,hoy){
+ const titulo=f===hoy?'Hoy · '+fmtLargo(f):fmtLargo(f);
+ return '<div class="card dia'+(f===hoy?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+'</div>';
+}
 function renderPlan(){
  const mapa=distribucion(30),hoy=hoyStr();
- $('#semana-lista').innerHTML=Array.from({length:7},(_,i)=>{
+ /* Semana compacta: 7 tarjetas en rejilla, tocar despliega */
+ $('#semana-lista').innerHTML='<div class="cal cal-semana">'+Array.from({length:7},(_,i)=>{
   const f=addDias(hoy,i),l=mapa[f];
-  const titulo=i===0?'Hoy · '+fmtLargo(f):i===1?'Mañana · '+fmtLargo(f):fmtLargo(f);
-  return '<div class="card dia'+(i===0?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+'</div>';
- }).join('');
- let mes='';
- for(let s=0;s<5;s++){
-  const desde=s*7,hasta=Math.min(desde+6,29);
-  if(desde>29)break;
-  let total=0,diasHtml='';
-  for(let i=desde;i<=hasta;i++){
-   const f=addDias(hoy,i),l=mapa[f];total+=l.length;
-   diasHtml+='<div class="mes-dia"><div class="dia-cab"><b>'+(i===0?'Hoy':fmt(f))+'</b><span class="cuenta">'+l.length+'</span></div>'+
-    (l.length?l.map(t=>'<div class="plan-tarea mini-plan"><span>'+esc(t.nombre)+' <span class="hint">('+esc(zonaNombre(t.zona))+')</span></span></div>').join(''):'<p class="hint">Nada</p>')+'</div>';
-  }
-  mes+='<div class="card semana-resumen"><div class="dia-cab"><h3>Semana '+(s+1)+' · '+fmt(addDias(hoy,desde))+' – '+fmt(addDias(hoy,hasta))+'</h3><span class="cuenta">'+total+(total===1?' tarea':' tareas')+'</span></div>'+diasHtml+'</div>';
- }
- $('#mes-lista').innerHTML=mes;
+  const nombres=l.slice(0,3).map(t=>esc(t.nombre)).join(' · ');
+  return '<button class="cal-dia'+(i===0?' cal-hoy':'')+(i===semanaDiaSel?' cal-sel':'')+'" data-semana-dia="'+i+'">'+
+   '<span class="cal-sem">'+(i===0?'Hoy':i===1?'Mañana':diaCorto(f))+'</span><span class="cal-num">'+numDia(f)+'</span>'+
+   '<span class="cuenta">'+l.length+'</span>'+(nombres?'<span class="cal-mini">'+nombres+(l.length>3?'…':'')+'</span>':'<span class="cal-mini">Nada 🎉</span>')+'</button>';
+ }).join('')+'</div>';
+ const fs=addDias(hoy,semanaDiaSel);
+ $('#semana-detalle').innerHTML=detalleDia(fs,mapa[fs],hoy);
+ /* Mes compacto: calendario 30 días de un vistazo */
+ const totalMes=Object.values(mapa).reduce((n,l)=>n+l.length,0);
+ $('#mes-lista').innerHTML='<p class="hint"><b>'+totalMes+' tareas</b> en los próximos 30 días.</p><div class="cal cal-mes">'+Array.from({length:30},(_,i)=>{
+  const f=addDias(hoy,i),l=mapa[f];
+  return '<button class="cal-dia'+(i===0?' cal-hoy':'')+(i===mesDiaSel?' cal-sel':'')+(l.length>=6?' cal-cargado':'')+'" data-mes-dia="'+i+'" aria-label="'+fmtLargo(f)+': '+l.length+' tareas">'+
+   '<span class="cal-sem">'+diaCorto(f)+'</span><span class="cal-num">'+numDia(f)+'</span><span class="cal-mesnom">'+mesCorto(f)+'</span>'+
+   '<span class="cuenta">'+l.length+'</span></button>';
+ }).join('')+'</div>';
+ const fm=addDias(hoy,mesDiaSel);
+ $('#mes-detalle').innerHTML=detalleDia(fm,mapa[fm],hoy);
 }
 function render(){
  const orden=[...tareas].sort((a,b)=>proxima(a).localeCompare(proxima(b)));
@@ -117,6 +127,9 @@ function render(){
 }
 function guardar(){store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);render()}
 document.addEventListener('click',e=>{
+ const sd=e.target.closest('[data-semana-dia]'),md=e.target.closest('[data-mes-dia]');
+ if(sd){semanaDiaSel=parseInt(sd.dataset.semanaDia)||0;renderPlan();return}
+ if(md){mesDiaSel=parseInt(md.dataset.mesDia)||0;renderPlan();return}
  const h=e.target.closest('[data-hecha]'),d=e.target.closest('[data-del]'),
        ed=e.target.closest('[data-edit]'),dz=e.target.closest('[data-delzona]');
  if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t)return;

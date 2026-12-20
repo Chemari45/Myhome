@@ -5,13 +5,14 @@
 <meta name="theme-color" content="#ffd400">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head><body>
 <button id="upd" class="upd ok">● Actualizado</button>
 <header><div class="cab-texto"><h1>🏠 My Home</h1><p>Tareas de la casa de Chemari, sin que se te pase ninguna</p></div><div class="avatar" role="img" aria-label="Chemari, con perilla"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#ffd400"/><path d="M14 100c3-16 18-24 36-24s33 8 36 24z" fill="#111"/><path d="M38 82h24l-4-14H42z" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="50" cy="46" rx="24" ry="27" fill="#fff" stroke="#111" stroke-width="4"/><path d="M26 42c-2-20 10-30 24-30s26 10 24 30c-6-12-13-17-24-17s-18 5-24 17z" fill="#111"/><circle cx="41" cy="46" r="3.2" fill="#111"/><circle cx="59" cy="46" r="3.2" fill="#111"/><path d="M35 39q6-4 12 0M53 39q6-4 12 0" stroke="#111" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M50 48v7q0 3-4 3" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 60q12 7 24 0l-2 8q-1 9-10 9t-10-9z" fill="#111"/><path d="M43 63q7 4 14 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div></header>
 <nav id="tabs">
 <button data-v="hoy" class="on">Qué toca hoy</button>
-<button data-v="semana">Semana y mes</button>
+<button data-v="semana">Semana</button>
+<button data-v="mes">Mes</button>
 <button data-v="zonas">Zonas</button>
 <button data-v="historial">Historial</button>
 <button data-v="guia">Guía</button>
@@ -26,12 +27,16 @@
 <div id="proximas-lista"></div>
 </section>
 <section id="v-semana" class="view">
-<h2>Semana y mes</h2>
-<p class="hint">Así viene repartido el trabajo de Chemari: mira antes de empezar lo que toca cada día. Las tareas vencidas salen hoy, y las siguientes se calculan según su frecuencia.</p>
-<h3>Próximos 7 días</h3>
+<h2>Semana</h2>
+<p class="hint">Los próximos 7 días de un vistazo. Toca un día para ver sus tareas. Las vencidas salen hoy.</p>
 <div id="semana-lista"></div>
-<h3>Resumen del mes (próximos 30 días)</h3>
+<div id="semana-detalle"></div>
+</section>
+<section id="v-mes" class="view">
+<h2>Mes</h2>
+<p class="hint">Los próximos 30 días de un vistazo, sin pasar por la semana. Toca un día para ver sus tareas. Las vencidas salen hoy.</p>
 <div id="mes-lista"></div>
+<div id="mes-detalle"></div>
 </section>
 <section id="v-zonas" class="view">
 <h2>Zonas y tareas</h2>
@@ -53,8 +58,8 @@
 <p class="hint">Hola, Chemari. Esta aplicación organiza las tareas de tu casa para que no se te pase ninguna. El encargado eres tú, y solo tú.</p>
 <div class="card guia"><h3>📅 Qué toca hoy</h3>
 <p>Es la primera pestaña. Ahí salen las tareas vencidas (borde rojo) y las de hoy (borde naranja), y debajo las próximas. Cuando termines una, pulsa el botón verde <b>«✔ Hecha»</b>: la aplicación apunta la fecha, calcula cuándo toca la próxima y te felicita con un mensaje distinto cada vez.</p></div>
-<div class="card guia"><h3>🗓️ Semana y mes</h3>
-<p>Antes de empezar, mira aquí la distribución futura: los próximos 7 días uno a uno y el resumen de los próximos 30 días agrupado por semanas, con cuántas tareas trae cada día. Las tareas vencidas salen hoy y, desde ahí, cada una sigue su frecuencia. Todo se recalcula solo al marcar tareas hechas.</p></div>
+<div class="card guia"><h3>🗓️ Semana y Mes</h3>
+<p>Dos pestañas separadas para ver la distribución futura de un vistazo: <b>Semana</b> con los próximos 7 días y <b>Mes</b> con los próximos 30 días en calendario compacto, cada día con cuántas tareas trae. Toca un día y se despliegan sus tareas. Las vencidas salen hoy y, desde ahí, cada una sigue su frecuencia. Todo se recalcula solo al marcar tareas hechas.</p></div>
 <div class="card guia"><h3>🏠 Zonas de tu casa</h3>
 <p>En <b>Zonas</b> están las de tu casa: comedor, balcón, habitación 1, 2 y 3, cocina, la zona pequeña del fregadero, baño 1, baño 2 y general. En cada zona ves sus tareas, cada cuántos días tocan, la última vez y la próxima fecha.</p>
 <p>Ahí puedes <b>editar</b> una tarea (su nombre y cada cuántos días), <b>borrarla</b>, <b>añadir tareas</b> nuevas con su zona y su frecuencia, y <b>añadir zonas</b> si te hace falta alguna más. Si borras una zona que creaste tú, sus tareas pasan a General, no se pierden.</p></div>
@@ -93,7 +98,7 @@
 </div></section>
 </main>
 <div id="toast"></div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script>
 window.SYNC_CFG={prefix:'myhome_',file:'myhome.json',app:'My Home',
 keys:['zonas','tareas','historial','trucos_guardados'],
@@ -101,5 +106,5 @@ syncedLabel:'tus zonas, tareas e historial de hechas',
 secretLabel:'el token',
 onApplied(){if(window.MyHome)MyHome.reload()}};
 </script>
-<script src="sync.js?v=7"></script>
+<script src="sync.js?v=8"></script>
 </body></html>
