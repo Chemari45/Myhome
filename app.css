@@ -81,3 +81,12 @@ input:focus,select:focus{outline:3px solid #111;outline-offset:2px}
 
 #semana-detalle,#mes-detalle{scroll-margin-top:70px}
 #semana-detalle .card,#mes-detalle .card{border-width:4px;box-shadow:6px 6px 0 #111}
+
+.hecha-ok{background:#159947!important;color:#fff!important}
+.hecha:disabled{cursor:default;opacity:1;transform:none}
+.tarea.hecha-hoy{background:#d9f5e3;border-left-color:#159947}
+.tarea.hecha-hoy .t-estado{color:#0d6e32}
+.plan-tarea.hecha-hoy{background:#d9f5e3;border:3px solid #111;border-radius:12px;padding:10px 12px;margin:8px 0}
+.hechas-tit{color:#0d6e32}
+.hist{background:#d9f5e3;border-left:14px solid #159947}
+#toast.ok{background:#159947;color:#fff}

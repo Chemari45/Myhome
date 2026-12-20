@@ -12,7 +12,7 @@ const diffDias=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'
 const fmt=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):'nunca';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const ZONAS_DEF=['Comedor','Balcón','Mi habitación','Habitación Daniel','Habitación chicas','Cocina','Fregadero','Baño 1','Baño 2','General'];
+const ZONAS_DEF=['Comedor','Balcón','Mi habitación','Habitación Daniel','Habitación chicas','Cocina','Fregadero','Mi WC','WC','General'];
 const TAREAS_DEF=[
  ['Comedor','Aspirar y fregar el comedor',4],['Comedor','Quitar el polvo de muebles y estanterías',7],['Comedor','Limpiar mesa y sillas',7],['Comedor','Limpiar cristales del comedor',30],['Comedor','Limpiar el sofá y cojines',14],
  ['Balcón','Barrer el balcón',7],['Balcón','Fregar el suelo del balcón',14],['Balcón','Regar las plantas del balcón',3],['Balcón','Limpiar barandilla y cristales del balcón',30],
@@ -21,8 +21,8 @@ const TAREAS_DEF=[
  ['Habitación chicas','Cambiar sábanas habitación chicas',7],['Habitación chicas','Aspirar habitación chicas',7],['Habitación chicas','Quitar el polvo y ordenar armario habitación chicas',14],
  ['Cocina','Limpiar encimera y fogones',2],['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],['Cocina','Limpiar la campana y filtros',90],['Cocina','Limpiar armarios y cajones de cocina',30],
  ['Fregadero','Limpiar el fregadero',2],['Fregadero','Cambiar bayetas y estropajo',7],['Fregadero','Limpiar la zona del fregadero',4],
- ['Baño 1','Limpiar baño 1 a fondo',7],['Baño 1','Cambiar toallas baño 1',4],['Baño 1','Limpiar espejo baño 1',7],
- ['Baño 2','Limpiar baño 2 a fondo',7],['Baño 2','Cambiar toallas baño 2',4],['Baño 2','Limpiar espejo baño 2',7],
+ ['Mi WC','Limpiar mi WC a fondo',7],['Mi WC','Limpiar la ducha',7],['Mi WC','Cambiar toallas mi WC',4],['Mi WC','Limpiar espejo mi WC',7],
+ ['WC','Limpiar WC a fondo',7],['WC','Limpiar la bañera',7],['WC','Cambiar toallas WC',4],['WC','Limpiar espejo WC',7],
  ['General','Sacar la basura y reciclaje',1],['General','Limpiar filtros del aire acondicionado',90],['General','Revisar caducidades de la despensa',30],['General','Limpiar puertas y pomos',30]
 ];
 let zonas,tareas,historial;
@@ -38,6 +38,19 @@ function cargar(){
   tareas.forEach(t=>{Object.keys(renT).forEach(k=>{t.nombre=t.nombre.split(k).join(renT[k])})});
   historial.forEach(h=>{if(ren[h.zona])h.zona=ren[h.zona];Object.keys(renT).forEach(k=>{h.tarea=h.tarea.split(k).join(renT[k])})});
   store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);store.set('habitacionesRenombradas',true)}
+ if(zonas&&tareas&&!store.get('wcRenombrados',false)){
+  const ren={'Baño 1':'Mi WC','Baño 2':'WC'};
+  const renT={'baño 1':'mi WC','baño 2':'WC','Baño 1':'Mi WC','Baño 2':'WC'};
+  zonas.forEach(z=>{if(ren[z.nombre])z.nombre=ren[z.nombre]});
+  tareas.forEach(t=>{Object.keys(renT).forEach(k=>{t.nombre=t.nombre.split(k).join(renT[k])})});
+  historial.forEach(h=>{if(ren[h.zona])h.zona=ren[h.zona];Object.keys(renT).forEach(k=>{h.tarea=h.tarea.split(k).join(renT[k])})});
+  const h=hoyStr();
+  const miwc=zonas.find(z=>z.nombre==='Mi WC'),wc=zonas.find(z=>z.nombre==='WC');
+  if(miwc&&!tareas.some(t=>t.zona===miwc.id&&/ducha/i.test(t.nombre)))
+   tareas.push({id:uid(),nombre:'Limpiar la ducha',zona:miwc.id,frec:7,quien:'Chemari',ultima:addDias(h,-4)});
+  if(wc&&!tareas.some(t=>t.zona===wc.id&&/bañera/i.test(t.nombre)))
+   tareas.push({id:uid(),nombre:'Limpiar la bañera',zona:wc.id,frec:7,quien:'Chemari',ultima:addDias(h,-2)});
+  store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);store.set('wcRenombrados',true)}
  if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
@@ -46,13 +59,14 @@ const estado=t=>{const d=diffDias(proxima(t),hoyStr());return d<0?['vencida','Ve
 const FELICITACIONES=['¡Bien hecho, Chemari! Una menos.','¡Así se hace, Chemari! La casa lo nota.','¡Perfecto, Chemari! Tarea tachada.','¡Grande, Chemari! Constancia pura.','¡Hecho, Chemari! Ni una se te escapa.','¡Bravo, Chemari! Casa en orden, cabeza en orden.','¡Muy bien, Chemari! A por la siguiente.','¡Eso es, Chemari! Disciplina de la buena.','¡Fenómeno, Chemari! Otra cumplida.','¡Genial, Chemari! Tu casa te lo agradece.','¡Vamos, Chemari! Ritmo imparable.','¡Excelente, Chemari! Sin dejarlo para mañana.','¡Crack, Chemari! Así da gusto.','¡Perfecto, Chemari! Un paso más.','¡Bien, Chemari! Lo hecho, hecho está.','¡Ánimo, Chemari! Ya queda menos.','¡Estupendo, Chemari! Orden y limpieza.','¡Sí, Chemari! Cumplido como un reloj.','¡Magnífico, Chemari! Ejemplo en casa.','¡Adelante, Chemari! No hay tarea que se resista.'];
 let ultimaFelicitacion=-1;
 function felicitacion(){let i;do{i=Math.floor(Math.random()*FELICITACIONES.length)}while(i===ultimaFelicitacion);ultimaFelicitacion=i;return FELICITACIONES[i]}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)}
+const hechaHoy=t=>t.ultima===hoyStr();
+function toast(m,ok){const t=$('#toast');t.textContent=m;t.classList.toggle('ok',!!ok);t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),4200)}
 function tarjeta(t,conZona){
- const[e,txt]=estado(t);
- return '<div class="tarea '+e+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
+ const[e,txt]=estado(t),hh=hechaHoy(t);
+ return '<div class="tarea '+e+(hh?' hecha-hoy':'')+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
   '<span>'+(conZona?esc(zonaNombre(t.zona))+' · ':'')+'cada '+t.frec+' días'+(t.quien?' · '+esc(t.quien):'')+'</span>'+
-  '<span class="t-estado">'+txt+' · última vez: '+fmt(t.ultima)+'</span></div>'+
-  '<button class="hecha" data-hecha="'+t.id+'">✔ Hecha</button></div>';
+  '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t)):txt+' · última vez: '+fmt(t.ultima))+'</span></div>'+
+  '<button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' disabled':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button></div>';
 }
 
 const fmtLargo=f=>{const x=new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return x.charAt(0).toUpperCase()+x.slice(1)};
@@ -72,7 +86,7 @@ function distribucion(dias){
  return mapa;
 }
 function listaPlan(l){
- return l.length?l.map(t=>'<div class="plan-tarea"><b>'+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días</span></div>').join('')
+ return l.length?l.map(t=>'<div class="plan-tarea'+(hechaHoy(t)?' hecha-hoy':'')+'"><b>'+(hechaHoy(t)?'✔ ':'')+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días'+(hechaHoy(t)?' · hecha hoy':'')+'</span></div>').join('')
   :'<p class="hint">Nada este día. 🎉</p>';
 }
 let semanaDiaSel=0,mesDiaSel=0;
@@ -81,7 +95,9 @@ const numDia=f=>new Date(f+'T12:00:00').getDate();
 const mesCorto=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{month:'short'}).replace('.','');
 function detalleDia(f,l,hoy){
  const titulo=f===hoy?'Hoy · '+fmtLargo(f):fmtLargo(f);
- return '<div class="card dia'+(f===hoy?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+'</div>';
+ const hechas=f===hoy?historial.filter(x=>x.fecha===hoy):[];
+ const hechasHtml=hechas.length?'<h3 class="hechas-tit">✔ Hechas hoy</h3>'+hechas.map(x=>'<div class="plan-tarea hecha-hoy"><b>✔ '+esc(x.tarea)+'</b><span>'+esc(x.zona)+' · hecha hoy</span></div>').join(''):'';
+ return '<div class="card dia'+(f===hoy?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+hechasHtml+'</div>';
 }
 function renderPlan(){
  const mapa=distribucion(30),hoy=hoyStr();
@@ -118,10 +134,11 @@ function render(){
    return '<div class="card zona"><h3>'+esc(z.nombre)+' <span class="hint">('+ts.length+')</span>'+
     (ZONAS_DEF.includes(z.nombre)?'':' <button class="mini danger" data-delzona="'+z.id+'">Borrar zona</button>')+'</h3>'+
     (ts.length?ts.map(t=>{const[e,txt]=estado(t);
-      return '<div class="tarea '+e+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
+      const hh=hechaHoy(t);
+      return '<div class="tarea '+e+(hh?' hecha-hoy':'')+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
       '<span>cada '+t.frec+' días'+(t.quien?' · '+esc(t.quien):'')+'</span>'+
-      '<span class="t-estado">'+txt+' · última vez: '+fmt(t.ultima)+' · próxima: '+fmt(proxima(t))+'</span></div>'+
-      '<div class="t-btns"><button class="hecha" data-hecha="'+t.id+'">✔ Hecha</button>'+
+      '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t)):txt+' · última vez: '+fmt(t.ultima)+' · próxima: '+fmt(proxima(t)))+'</span></div>'+
+      '<div class="t-btns"><button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' disabled':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button>'+
       '<button class="mini" data-edit="'+t.id+'">Editar</button>'+
       '<button class="mini danger" data-del="'+t.id+'">Borrar</button></div></div>'}).join('')
      :'<p class="hint">Sin tareas en esta zona.</p>')+'</div>';
@@ -139,9 +156,13 @@ document.addEventListener('click',e=>{
  if(md){mesDiaSel=parseInt(md.dataset.mesDia)||0;renderPlan();const det=$('#mes-detalle');if(det)setTimeout(()=>det.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
  const h=e.target.closest('[data-hecha]'),d=e.target.closest('[data-del]'),
        ed=e.target.closest('[data-edit]'),dz=e.target.closest('[data-delzona]');
- if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t)return;
+ if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t||h.disabled)return;
    t.ultima=hoyStr();historial.push({fecha:hoyStr(),tarea:t.nombre,zona:zonaNombre(t.zona),quien:'Chemari'});
-   guardar();toast(felicitacion()+' ✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t)))}
+   store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);
+   h.disabled=true;h.classList.add('hecha-ok');h.textContent='✔ ¡Hecha!';
+   const card=h.closest('.tarea');if(card)card.classList.add('hecha-hoy');
+   toast(felicitacion()+' ✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t)),true);
+   setTimeout(render,1500)}
  if(d){const t=tareas.find(x=>x.id===d.dataset.del);
    if(t&&confirm('¿Borrar la tarea «'+t.nombre+'»?')){tareas=tareas.filter(x=>x.id!==t.id);guardar()}}
  if(ed){const t=tareas.find(x=>x.id===ed.dataset.edit);if(!t)return;
