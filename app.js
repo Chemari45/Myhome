@@ -29,9 +29,10 @@ let zonas,tareas,historial;
 function cargar(){
  zonas=store.get('zonas',null);tareas=store.get('tareas',null);historial=store.get('historial',[]);
  if(!zonas){zonas=ZONAS_DEF.map(n=>({id:uid(),nombre:n}));store.set('zonas',zonas)}
- if(!tareas){const h=hoyStr();tareas=TAREAS_DEF.map(([z,n,f])=>({id:uid(),nombre:n,
-   zona:(zonas.find(x=>x.nombre===z)||zonas[0]).id,frec:f,quien:'Chemari',ultima:addDias(h,-f)}));store.set('tareas',tareas)}
+ if(!tareas){const h=hoyStr();tareas=TAREAS_DEF.map(([z,n,f],i)=>({id:uid(),nombre:n,
+   zona:(zonas.find(x=>x.nombre===z)||zonas[0]).id,frec:f,quien:'Chemari',ultima:addDias(h,-f+(i%Math.min(f,14)))}));store.set('tareas',tareas)}
 }
+if(tareas&&!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
 const proxima=t=>t.ultima?addDias(t.ultima,t.frec):hoyStr();
 const estado=t=>{const d=diffDias(proxima(t),hoyStr());return d<0?['vencida','Vencida hace '+(-d)+' día'+(d===-1?'':'s')]:d===0?['hoy','Toca hoy']:d<=2?['pronto','En '+d+' día'+(d===1?'':'s')]:['bien','El '+fmt(proxima(t))]};
