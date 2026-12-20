@@ -12,16 +12,18 @@ const diffDias=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'
 const fmt=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):'nunca';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const ZONAS_DEF=['Cocina','Baños','Salón','Dormitorios','Terraza','Entrada','General'];
+const ZONAS_DEF=['Comedor','Balcón','Habitación 1','Habitación 2','Habitación 3','Cocina','Fregadero','Baño 1','Baño 2','General'];
 const TAREAS_DEF=[
- ['Cocina','Limpiar encimera y fogones',2],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],
- ['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar la campana y filtros',90],
- ['Baños','Limpiar baño a fondo',7],['Baños','Cambiar toallas',4],['Baños','Limpiar espejos',7],
- ['Salón','Aspirar y fregar el salón',4],['Salón','Quitar el polvo',7],['Salón','Limpiar cristales',30],
- ['Dormitorios','Cambiar sábanas',7],['Dormitorios','Aspirar dormitorios',7],['Dormitorios','Ordenar armarios',30],
- ['Terraza','Barrer la terraza',7],['Terraza','Regar las plantas',3],
- ['Entrada','Barrer y fregar la entrada',4],
- ['General','Sacar la basura y reciclaje',1],['General','Limpiar filtros del aire acondicionado',90],['General','Revisar caducidades de la despensa',30]
+ ['Comedor','Aspirar y fregar el comedor',4],['Comedor','Quitar el polvo de muebles y estanterías',7],['Comedor','Limpiar mesa y sillas',7],['Comedor','Limpiar cristales del comedor',30],['Comedor','Limpiar el sofá y cojines',14],
+ ['Balcón','Barrer el balcón',7],['Balcón','Fregar el suelo del balcón',14],['Balcón','Regar las plantas del balcón',3],['Balcón','Limpiar barandilla y cristales del balcón',30],
+ ['Habitación 1','Cambiar sábanas habitación 1',7],['Habitación 1','Aspirar habitación 1',7],['Habitación 1','Quitar el polvo y ordenar armario habitación 1',14],
+ ['Habitación 2','Cambiar sábanas habitación 2',7],['Habitación 2','Aspirar habitación 2',7],['Habitación 2','Quitar el polvo y ordenar armario habitación 2',14],
+ ['Habitación 3','Cambiar sábanas habitación 3',7],['Habitación 3','Aspirar habitación 3',7],['Habitación 3','Quitar el polvo y ordenar armario habitación 3',14],
+ ['Cocina','Limpiar encimera y fogones',2],['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],['Cocina','Limpiar la campana y filtros',90],['Cocina','Limpiar armarios y cajones de cocina',30],
+ ['Fregadero','Limpiar el fregadero',2],['Fregadero','Cambiar bayetas y estropajo',7],['Fregadero','Limpiar la zona del fregadero',4],
+ ['Baño 1','Limpiar baño 1 a fondo',7],['Baño 1','Cambiar toallas baño 1',4],['Baño 1','Limpiar espejo baño 1',7],
+ ['Baño 2','Limpiar baño 2 a fondo',7],['Baño 2','Cambiar toallas baño 2',4],['Baño 2','Limpiar espejo baño 2',7],
+ ['General','Sacar la basura y reciclaje',1],['General','Limpiar filtros del aire acondicionado',90],['General','Revisar caducidades de la despensa',30],['General','Limpiar puertas y pomos',30]
 ];
 let zonas,tareas,historial;
 function cargar(){
