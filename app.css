@@ -78,3 +78,6 @@ input:focus,select:focus{outline:3px solid #111;outline-offset:2px}
 .cal-sel .cal-mini{color:#ffd400}
 .cal-cargado{border-width:4px}
 @media (min-width:560px){.cal-semana{grid-template-columns:repeat(4,1fr)}.cal-semana .cal-dia:first-child{grid-column:span 1}.cal-mes{grid-template-columns:repeat(6,1fr)}}
+
+#semana-detalle,#mes-detalle{scroll-margin-top:70px}
+#semana-detalle .card,#mes-detalle .card{border-width:4px;box-shadow:6px 6px 0 #111}

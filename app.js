@@ -12,13 +12,13 @@ const diffDias=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'
 const fmt=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):'nunca';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const ZONAS_DEF=['Comedor','Balcón','Habitación 1','Habitación 2','Habitación 3','Cocina','Fregadero','Baño 1','Baño 2','General'];
+const ZONAS_DEF=['Comedor','Balcón','Mi habitación','Habitación Daniel','Habitación chicas','Cocina','Fregadero','Baño 1','Baño 2','General'];
 const TAREAS_DEF=[
  ['Comedor','Aspirar y fregar el comedor',4],['Comedor','Quitar el polvo de muebles y estanterías',7],['Comedor','Limpiar mesa y sillas',7],['Comedor','Limpiar cristales del comedor',30],['Comedor','Limpiar el sofá y cojines',14],
  ['Balcón','Barrer el balcón',7],['Balcón','Fregar el suelo del balcón',14],['Balcón','Regar las plantas del balcón',3],['Balcón','Limpiar barandilla y cristales del balcón',30],
- ['Habitación 1','Cambiar sábanas habitación 1',7],['Habitación 1','Aspirar habitación 1',7],['Habitación 1','Quitar el polvo y ordenar armario habitación 1',14],
- ['Habitación 2','Cambiar sábanas habitación 2',7],['Habitación 2','Aspirar habitación 2',7],['Habitación 2','Quitar el polvo y ordenar armario habitación 2',14],
- ['Habitación 3','Cambiar sábanas habitación 3',7],['Habitación 3','Aspirar habitación 3',7],['Habitación 3','Quitar el polvo y ordenar armario habitación 3',14],
+ ['Mi habitación','Cambiar sábanas mi habitación',7],['Mi habitación','Aspirar mi habitación',7],['Mi habitación','Quitar el polvo y ordenar armario mi habitación',14],
+ ['Habitación Daniel','Cambiar sábanas habitación Daniel',7],['Habitación Daniel','Aspirar habitación Daniel',7],['Habitación Daniel','Quitar el polvo y ordenar armario habitación Daniel',14],
+ ['Habitación chicas','Cambiar sábanas habitación chicas',7],['Habitación chicas','Aspirar habitación chicas',7],['Habitación chicas','Quitar el polvo y ordenar armario habitación chicas',14],
  ['Cocina','Limpiar encimera y fogones',2],['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],['Cocina','Limpiar la campana y filtros',90],['Cocina','Limpiar armarios y cajones de cocina',30],
  ['Fregadero','Limpiar el fregadero',2],['Fregadero','Cambiar bayetas y estropajo',7],['Fregadero','Limpiar la zona del fregadero',4],
  ['Baño 1','Limpiar baño 1 a fondo',7],['Baño 1','Cambiar toallas baño 1',4],['Baño 1','Limpiar espejo baño 1',7],
@@ -31,6 +31,13 @@ function cargar(){
  if(!zonas){zonas=ZONAS_DEF.map(n=>({id:uid(),nombre:n}));store.set('zonas',zonas)}
  if(!tareas){const h=hoyStr();tareas=TAREAS_DEF.map(([z,n,f],i)=>({id:uid(),nombre:n,
    zona:(zonas.find(x=>x.nombre===z)||zonas[0]).id,frec:f,quien:'Chemari',ultima:addDias(h,-f+(i%Math.min(f,14)))}));store.set('tareas',tareas)}
+ if(zonas&&tareas&&!store.get('habitacionesRenombradas',false)){
+  const ren={'Habitación 1':'Mi habitación','Habitación 2':'Habitación Daniel','Habitación 3':'Habitación chicas'};
+  const renT={'habitación 1':'mi habitación','habitación 2':'habitación Daniel','habitación 3':'habitación chicas'};
+  zonas.forEach(z=>{if(ren[z.nombre])z.nombre=ren[z.nombre]});
+  tareas.forEach(t=>{Object.keys(renT).forEach(k=>{t.nombre=t.nombre.split(k).join(renT[k])})});
+  historial.forEach(h=>{if(ren[h.zona])h.zona=ren[h.zona];Object.keys(renT).forEach(k=>{h.tarea=h.tarea.split(k).join(renT[k])})});
+  store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);store.set('habitacionesRenombradas',true)}
  if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
@@ -128,8 +135,8 @@ function render(){
 function guardar(){store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);render()}
 document.addEventListener('click',e=>{
  const sd=e.target.closest('[data-semana-dia]'),md=e.target.closest('[data-mes-dia]');
- if(sd){semanaDiaSel=parseInt(sd.dataset.semanaDia)||0;renderPlan();return}
- if(md){mesDiaSel=parseInt(md.dataset.mesDia)||0;renderPlan();return}
+ if(sd){semanaDiaSel=parseInt(sd.dataset.semanaDia)||0;renderPlan();const det=$('#semana-detalle');if(det)setTimeout(()=>det.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
+ if(md){mesDiaSel=parseInt(md.dataset.mesDia)||0;renderPlan();const det=$('#mes-detalle');if(det)setTimeout(()=>det.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
  const h=e.target.closest('[data-hecha]'),d=e.target.closest('[data-del]'),
        ed=e.target.closest('[data-edit]'),dz=e.target.closest('[data-delzona]');
  if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t)return;
