@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Home · Tareas de casa</title>
+<meta name="theme-color" content="#1d6f5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css?v=1">
+</head><body>
+<button id="upd" class="upd ok">● Actualizado</button>
+<header><h1>🏠 My Home</h1><p>Tareas de la casa de Chemari, sin que se te pase ninguna</p></header>
+<nav id="tabs">
+<button data-v="hoy" class="on">Qué toca hoy</button>
+<button data-v="zonas">Zonas</button>
+<button data-v="historial">Historial</button>
+<button data-v="datos">Datos</button>
+</nav>
+<main>
+<section id="v-hoy" class="view on">
+<h2>Qué toca hoy</h2>
+<div id="hoy-lista"></div>
+<h3>Próximas</h3>
+<div id="proximas-lista"></div>
+</section>
+<section id="v-zonas" class="view">
+<h2>Zonas y tareas</h2>
+<div id="zonas-lista"></div>
+<div class="card"><h3>Añadir tarea</h3>
+<label>Tarea<input id="t-nombre" placeholder="Ej.: Limpiar el horno"></label>
+<label>Zona<select id="t-zona"></select></label>
+<label>Cada cuántos días<input id="t-frec" type="number" min="1" value="7"></label>
+<label>Encargado<input id="t-quien" value="Chemari" readonly></label>
+<button id="t-add" class="primary big">Añadir tarea</button></div>
+<div class="card"><h3>Añadir zona</h3>
+<label>Nombre de la zona<input id="z-nombre" placeholder="Ej.: Garaje"></label>
+<button id="z-add" class="primary big">Añadir zona</button></div>
+</section>
+<section id="v-historial" class="view"><h2>Historial de hechas</h2><div id="hist-lista"></div></section>
+<section id="v-datos" class="view"><h2>Datos</h2>
+<div class="card" id="sync-box"></div>
+<div class="card"><h3>Copia de seguridad</h3>
+<p class="hint">Descarga tus zonas, tareas e historial en un archivo, o restaura una copia anterior.</p>
+<button id="exp" class="btn big">Descargar copia</button>
+<label class="btn big filebtn">Restaurar copia<input id="imp" type="file" accept=".json" hidden></label>
+</div></section>
+</main>
+<div id="toast"></div>
+<script src="app.js?v=1"></script>
+<script>
+window.SYNC_CFG={prefix:'myhome_',file:'myhome.json',app:'My Home',
+keys:['zonas','tareas','historial'],
+syncedLabel:'tus zonas, tareas e historial de hechas',
+secretLabel:'el token',
+onApplied(){if(window.MyHome)MyHome.reload()}};
+</script>
+<script src="sync.js?v=1"></script>
+</body></html>
