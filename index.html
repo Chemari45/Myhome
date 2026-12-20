@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#1d6f5a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head><body>
 <button id="upd" class="upd ok">● Actualizado</button>
 <header><h1>🏠 My Home</h1><p>Tareas de la casa de Chemari, sin que se te pase ninguna</p></header>
@@ -14,6 +14,8 @@
 <button data-v="semana">Semana y mes</button>
 <button data-v="zonas">Zonas</button>
 <button data-v="historial">Historial</button>
+<button data-v="guia">Guía</button>
+<button data-v="trucos">Trucos</button>
 <button data-v="datos">Datos</button>
 </nav>
 <main>
@@ -45,6 +47,43 @@
 <button id="z-add" class="primary big">Añadir zona</button></div>
 </section>
 <section id="v-historial" class="view"><h2>Historial de hechas</h2><div id="hist-lista"></div></section>
+
+<section id="v-guia" class="view">
+<h2>Guía de My Home</h2>
+<p class="hint">Hola, Chemari. Esta aplicación organiza las tareas de tu casa para que no se te pase ninguna. El encargado eres tú, y solo tú.</p>
+<div class="card guia"><h3>📅 Qué toca hoy</h3>
+<p>Es la primera pestaña. Ahí salen las tareas vencidas (borde rojo) y las de hoy (borde naranja), y debajo las próximas. Cuando termines una, pulsa el botón verde <b>«✔ Hecha»</b>: la aplicación apunta la fecha, calcula cuándo toca la próxima y te felicita con un mensaje distinto cada vez.</p></div>
+<div class="card guia"><h3>🗓️ Semana y mes</h3>
+<p>Antes de empezar, mira aquí la distribución futura: los próximos 7 días uno a uno y el resumen de los próximos 30 días agrupado por semanas, con cuántas tareas trae cada día. Las tareas vencidas salen hoy y, desde ahí, cada una sigue su frecuencia. Todo se recalcula solo al marcar tareas hechas.</p></div>
+<div class="card guia"><h3>🏠 Zonas de tu casa</h3>
+<p>En <b>Zonas</b> están las de tu casa: comedor, balcón, habitación 1, 2 y 3, cocina, la zona pequeña del fregadero, baño 1, baño 2 y general. En cada zona ves sus tareas, cada cuántos días tocan, la última vez y la próxima fecha.</p>
+<p>Ahí puedes <b>editar</b> una tarea (su nombre y cada cuántos días), <b>borrarla</b>, <b>añadir tareas</b> nuevas con su zona y su frecuencia, y <b>añadir zonas</b> si te hace falta alguna más. Si borras una zona que creaste tú, sus tareas pasan a General, no se pierden.</p></div>
+<div class="card guia"><h3>📜 Historial</h3>
+<p>En <b>Historial</b> queda apuntado todo lo que has hecho, con su fecha y su zona. Sirve para comprobar cuándo hiciste algo por última vez.</p></div>
+<div class="card guia"><h3>💡 Trucos</h3>
+<p>En la pestaña <b>Trucos</b> tienes consejos de limpieza, ropa, cocina, baños, cristales, olores, manchas, electrodomésticos y orden, con buscador para encontrarlos por palabra.</p></div>
+<div class="card guia"><h3>🔄 Sincronización y copia de seguridad</h3>
+<p>En <b>Datos</b> puedes sincronizar entre tu móvil y tu Chromebook: se guarda una copia en un repositorio privado de tu GitHub con un token que pegas solo dentro de la aplicación, en cada aparato. Nunca mandes ese token por WhatsApp. También puedes descargar una <b>copia de seguridad</b> en un archivo y restaurarla cuando quieras; hazlo de vez en cuando por si acaso.</p></div>
+<div class="card guia"><h3>🟢 Botón actualizar</h3>
+<p>Arriba a la derecha: si está <b>verde</b>, tienes la última versión. Si se pone <b>rojo</b>, hay cambios: púlsalo y la aplicación se actualiza sola.</p></div>
+</section>
+<section id="v-trucos" class="view">
+<h2>Trucos de casa</h2>
+<p class="hint">Consejos y trucos de limpieza, ropa, cocina, baños, cristales, olores, manchas, electrodomésticos y orden. Busca por palabra: por ejemplo «cal», «mancha», «horno» o «olor».</p>
+<div class="card aviso"><b>⚠️ Seguridad:</b> nunca mezcles lejía con amoniaco ni con vinagre, ni con otros productos: suelta gases muy peligrosos. Usa un solo producto cada vez, ventila y prueba cualquier truco primero en una zona poco visible.</div>
+<div class="card"><h3>🤖 Pregunta a la IA (Gemini)</h3>
+<p class="hint">Pregunta un truco concreto: quitar una mancha, limpiar algo, un olor que no se va… La IA responde con trucos seguros y prácticos.</p>
+<label>Tu pregunta<input id="ia-pregunta" placeholder="Ej.: ¿Cómo quito una mancha de vino de la camisa?"></label>
+<button id="ia-preguntar" class="primary big">Preguntar a la IA</button>
+<button id="ia-nuevos" class="btn big">✨ Buscar trucos nuevos</button>
+<div id="ia-resultado"></div>
+<label>Clave de Gemini (solo en este móvil)<input id="ia-clave" type="password" placeholder="AQ.… o AIza…" autocomplete="off"></label>
+<button id="ia-guardar-clave" class="btn big">Guardar clave en este móvil</button>
+<p class="hint" id="ia-clave-msg">La clave se guarda solo en este dispositivo, nunca se sincroniza ni sale de aquí salvo para preguntar a Google.</p>
+</div>
+<label>Buscar en los trucos guardados<input id="trucos-buscar" type="search" placeholder="Ej.: cal, mancha, horno, olor…"></label>
+<div id="trucos-lista"></div>
+</section>
 <section id="v-datos" class="view"><h2>Datos</h2>
 <div class="card" id="sync-box"></div>
 <div class="card"><h3>Copia de seguridad</h3>
@@ -54,13 +93,13 @@
 </div></section>
 </main>
 <div id="toast"></div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>
 window.SYNC_CFG={prefix:'myhome_',file:'myhome.json',app:'My Home',
-keys:['zonas','tareas','historial'],
+keys:['zonas','tareas','historial','trucos_guardados'],
 syncedLabel:'tus zonas, tareas e historial de hechas',
 secretLabel:'el token',
 onApplied(){if(window.MyHome)MyHome.reload()}};
 </script>
-<script src="sync.js?v=5"></script>
+<script src="sync.js?v=6"></script>
 </body></html>

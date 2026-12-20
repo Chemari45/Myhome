@@ -43,3 +43,10 @@ input,select{display:block;width:100%;margin-top:6px;padding:14px;font-size:17px
 .mes-dia{border-top:2px solid #e4efe9;padding:10px 0 4px;margin-top:8px}
 .mini-plan{padding:5px 0;border-top:0}
 .mini-plan span{text-align:left;color:#17352a}
+
+.guia p{line-height:1.55;margin:8px 0}
+.aviso{background:#fff4e0;border:2px solid #f08c00;line-height:1.5}
+.trucos-grupo h3{color:#1d6f5a}
+.truco{border-top:1px solid #e4efe9;padding:10px 0}
+.truco p{margin:4px 0;line-height:1.5;color:#33544a}
+.ia-truco{background:#f2f7f4;border-radius:12px;padding:12px;margin:10px 0;border-top:0}

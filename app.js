@@ -149,13 +149,13 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))});
 $('#exp').onclick=()=>{
- const blob=new Blob([JSON.stringify({zonas,tareas,historial},null,1)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({zonas,tareas,historial,trucos_guardados:trucosGuardados},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='myhome-copia-'+hoyStr()+'.json';a.click();URL.revokeObjectURL(a.href)};
 $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(txt=>{try{const d=JSON.parse(txt);
    if(!Array.isArray(d.zonas)||!Array.isArray(d.tareas))throw 0;
-   zonas=d.zonas;tareas=d.tareas;historial=d.historial||[];guardar();toast('Copia restaurada');
+   zonas=d.zonas;tareas=d.tareas;historial=d.historial||[];if(Array.isArray(d.trucos_guardados)){trucosGuardados=d.trucos_guardados;store.set('trucos_guardados',trucosGuardados);renderTrucos()}guardar();toast('Copia restaurada');
  }catch(x){toast('Ese archivo no es una copia válida')}})};
 /* Botón actualizar verde/rojo */
 (function(){
@@ -175,5 +175,147 @@ $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;
  btn.onclick=()=>{if(waiting)waiting.postMessage({type:'SKIP_WAITING'});else location.reload()};
  pinta();
 })();
-window.MyHome={reload(){cargar();render()}};
+window.MyHome={reload(){cargar();trucosGuardados=store.get('trucos_guardados',[]);render();renderTrucos()}};
 cargar();render();
+
+/* ===== Trucos: base fija sin conexión + IA Gemini ===== */
+const TRUCOS=[
+['Limpieza general','De arriba abajo y de dentro hacia fuera','Empieza por lo alto (estanterías, lámparas) y termina fregando el suelo, para no manchar lo ya limpio.'],
+['Limpieza general','Quitar el polvo sin levantarlo','Pasa un paño de microfibra ligeramente húmedo: atrapa el polvo en vez de moverlo de sitio.'],
+['Limpieza general','Zócalos y rodapiés','Se limpian en minutos con una toallita húmeda o un calcetín viejo en la mano, y la habitación parece otra.'],
+['Limpieza general','Pomadas no: pomos y interruptores','Son lo que más se toca. Pásales un paño con un poco de jabón neutro una vez por semana.'],
+['Limpieza general','Suelos de baldosa','Agua tibia con un chorro de jabón neutro. Mucho producto deja velo y el suelo se ensucia antes.'],
+['Limpieza general','Suelos de madera o tarima','Mopa bien escurrida, casi seca. El exceso de agua hincha las juntas.'],
+['Limpieza general','Aspirar antes de fregar','Siempre: si friegas sobre polvo y pelos, haces barro y lo repartes.'],
+['Cocina','Encimera y fogones al momento','La grasa caliente sale con un paño; la grasa fría de días cuesta diez veces más.'],
+['Cocina','Grasa pegada en la campana','Filtros en agua muy caliente con lavavajillas y un poco de bicarbonato, 20 minutos, y cepillo suave.'],
+['Cocina','Horno sin productos fuertes','Pasta de bicarbonato con agua por las paredes, déjala actuar unas horas y retira con paño húmedo.'],
+['Cocina','Microondas con vapor','Bol de agua con medio limón, 3-4 minutos a máxima potencia. El vapor ablanda la suciedad y quita olores.'],
+['Cocina','Nevera sin olores','Un vasito de bicarbonato abierto en un estante absorbe olores. Cámbialo cada mes.'],
+['Cocina','Fregadero de acero brillante','Bicarbonato con un paño húmedo, en el sentido del acero, aclara y seca: sin cal ni marcas.'],
+['Cocina','Cal en el hervidor o cafetera','Agua con un chorro de vinagre blanco, hierve, deja actuar 20 minutos y aclara muy bien.'],
+['Cocina','Tabla de cortar con olor','Frota medio limón con sal gruesa, aclara y seca de pie.'],
+['Cocina','Sartenes con fondo quemado','Agua caliente con bicarbonato, hierve unos minutos y deja templar antes de fregar.'],
+['Cocina','Bayetas y estropajos','Son el nido de bacterias de la cocina: cámbialos cada semana y déjalos secar extendidos, no hechos bola.'],
+['Baños','Cal en grifos y ducha','Paño empapado en vinagre blanco sobre la cal, 30 minutos, retira y aclara. No usar en mármol ni piedra natural.'],
+['Baños','Mampara sin marcas','Rasqueta el agua después de cada ducha: 20 segundos que ahorran la limpieza a fondo.'],
+['Baños','Juntas de azulejos','Cepillo de dientes viejo con pasta de bicarbonato y agua. Aclara bien.'],
+['Baños','Espejo que no se empaña','Un poco de espuma de afeitar extendida y retirada con paño seco crea una capa que retrasa el vaho.'],
+['Baños','Desagüe lento','Retira pelos con un gancho o pinza antes de pensar en productos. Casi siempre es eso.'],
+['Baños','Inodoro con sarro','Vinagre blanco por la noche dentro de la taza y cepillo por la mañana. Repite si hace falta.'],
+['Baños','Toallas que huelen a humedad','Lávalas con menos detergente y un chorro de vinagre en el aclarado, y sécalas del todo antes de guardarlas.'],
+['Ropa y colada','Separar por colores y tejidos','Blanco, color y oscuro por separado; toallas y sábanas aparte de la ropa delicada.'],
+['Ropa y colada','Menos detergente, ropa más limpia','El exceso de detergente se queda en la fibra, huele mal y estropea la lavadora. La mitad de lo que crees suele bastar.'],
+['Ropa y colada','Agua fría para casi todo','La ropa de diario sale igual de limpia a 30° y dura más. Reserva 60° para toallas, sábanas y ropa muy sucia.'],
+['Ropa y colada','Camisas sin arrugas','Sácalas de la lavadora en cuanto acabe, sacúdelas y cuélgalas en percha a secar: plancha mínima.'],
+['Ropa y colada','Ropa blanca amarillenta','Remojo con agua tibia, detergente y un poco de bicarbonato o percarbonato antes del lavado.'],
+['Ropa y colada','Zapatillas en la lavadora','Dentro de una bolsa de red, agua fría y sin centrifugar fuerte. Secar al aire con papel dentro.'],
+['Ropa y colada','Pelos en la ropa','Rodillo quitapelos o guante de goma húmedo frotando en una dirección.'],
+['Ropa y colada','Cremalleras y botones','Lava con cremalleras cerradas y prendas del revés: menos enganchones y menos desgaste.'],
+['Cristales y espejos','Cristales sin marcas','Agua con un chorro de vinagre y paño de microfibra. Seca con otro paño seco o papel de periódico.'],
+['Cristales y espejos','Día nublado para los cristales','Con sol directo el producto se seca antes de tiempo y deja rayas.'],
+['Cristales y espejos','Espejos del baño','Poco producto y paño seco al final. El exceso es lo que deja el velo.'],
+['Olores','Ventilar cada día','Diez minutos de corriente por la mañana renuevan la casa más que cualquier ambientador.'],
+['Olores','Cubo de basura','Bicarbonato en el fondo del cubo y bolsa bien cerrada. Lava el cubo una vez al mes.'],
+['Olores','Sofá y cojines','Aspira, espolvorea bicarbonato, espera 30 minutos y aspira otra vez.'],
+['Olores','Armarios','Un saquito de bicarbonato o café molido absorbe el olor a cerrado.'],
+['Olores','Olor a fritura','Hierve agua con cáscara de limón o naranja mientras ventilas la cocina.'],
+['Manchas','Regla de oro de las manchas','Actúa cuanto antes, retira el exceso sin frotar y trabaja de fuera hacia dentro para no extenderla.'],
+['Manchas','Mancha de vino tinto','Sal gruesa encima enseguida para que absorba, luego agua fría. Nunca agua caliente: fija la mancha.'],
+['Manchas','Mancha de grasa en ropa','Un poco de lavavajillas sobre la mancha, espera 10 minutos y a la lavadora.'],
+['Manchas','Mancha de café o té','Agua fría a chorro por el revés de la tela cuanto antes.'],
+['Manchas','Mancha de sangre','Siempre agua fría, nunca caliente. Jabón neutro y paciencia.'],
+['Manchas','Mancha de tinta','Alcohol de farmacia con un algodón, dando toques sin frotar, sobre papel absorbente debajo.'],
+['Manchas','Sudor en axilas','Pasta de bicarbonato con agua sobre la zona, 30 minutos antes de lavar.'],
+['Electrodomésticos','Lavadora que huele mal','Lavado vacío a 60-90° con un vaso de vinagre o limpiador de lavadoras, y deja la puerta entreabierta entre lavados.'],
+['Electrodomésticos','Goma de la lavadora','Seca el pliegue de la goma después de lavar: ahí nace el moho y el mal olor.'],
+['Electrodomésticos','Filtro de la lavadora','Revisa el filtro inferior cada pocos meses: monedas, botones y pelusas acaban ahí.'],
+['Electrodomésticos','Nevera eficiente','No la pegues a la pared ni metas comida caliente: consume menos y enfría mejor.'],
+['Electrodomésticos','Congelador con escarcha','Descongela cuando la capa pase de medio centímetro: gasta menos y cabe más.'],
+['Electrodomésticos','Aspiradora que no aspira','Casi siempre es filtro sucio o depósito lleno, no avería. Límpialos y recupera la fuerza.'],
+['Electrodomésticos','Plancha con cal','Agua destilada si tu agua es dura, y vacía el depósito al terminar.'],
+['Orden y casa','Un sitio para cada cosa','Si algo no tiene sitio fijo, siempre estará por medio. Asigna sitio antes de comprar cajas.'],
+['Orden y casa','Regla de los dos minutos','Si una tarea de orden lleva menos de dos minutos, hazla en el momento en vez de apuntarla.'],
+['Orden y casa','Entrada despejada','Llaves, cartera y correo con su sitio en la entrada: la casa parece ordenada desde la puerta.'],
+['Orden y casa','Armario por temporadas','Guarda la ropa de la otra temporada en cajas etiquetadas: el armario respira y encuentras todo.'],
+['Orden y casa','Cables sin líos','Bridas de velcro y una caja para cargadores. Etiqueta cada cable con su aparato.'],
+['Orden y casa','Despensa a la vista','Lo que caduca antes, delante. Revisa fechas una vez al mes, como ya tienes en tus tareas.'],
+];
+const sinAcentos=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let trucosGuardados=store.get('trucos_guardados',[]);
+function renderTrucos(){
+ const q=sinAcentos(($('#trucos-buscar')||{}).value||'').trim();
+ const coincide=t=>!q||sinAcentos(t.join(' ')).includes(q);
+ let html='';
+ const guardados=trucosGuardados.filter(t=>coincide(['Mis trucos guardados',t.titulo,t.texto]));
+ if(guardados.length||!q){
+  html+='<div class="card trucos-grupo"><h3>⭐ Mis trucos guardados ('+trucosGuardados.length+')</h3>'+
+   (guardados.length?guardados.map(t=>'<div class="truco"><b>'+esc(t.titulo)+'</b><p>'+esc(t.texto)+'</p><button class="mini danger" data-deltruco="'+t.id+'">Borrar</button></div>').join('')
+    :'<p class="hint">Todavía no has guardado trucos de la IA. Pregunta arriba y guarda los que te gusten.</p>')+'</div>';
+ }
+ const grupos={};
+ TRUCOS.filter(coincide).forEach(t=>{(grupos[t[0]]=grupos[t[0]]||[]).push(t)});
+ Object.keys(grupos).forEach(g=>{
+  html+='<div class="card trucos-grupo"><h3>'+esc(g)+'</h3>'+
+   grupos[g].map(t=>'<div class="truco"><b>'+esc(t[1])+'</b><p>'+esc(t[2])+'</p></div>').join('')+'</div>';
+ });
+ $('#trucos-lista').innerHTML=html||'<div class="card">Sin resultados para esa palabra. Prueba con otra, o pregúntaselo a la IA arriba.</div>';
+}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-deltruco]');
+ if(d){trucosGuardados=trucosGuardados.filter(t=>t.id!==d.dataset.deltruco);
+  store.set('trucos_guardados',trucosGuardados);renderTrucos();toast('Truco borrado')}
+ const g=e.target.closest('[data-guardartruco]');
+ if(g){const t=trucosIA[parseInt(g.dataset.guardartruco)];if(!t)return;
+  trucosGuardados.unshift({id:uid(),titulo:t.titulo,texto:t.texto});
+  store.set('trucos_guardados',trucosGuardados);renderTrucos();
+  g.textContent='⭐ Guardado';g.disabled=true;toast('Truco guardado en My Home')}
+});
+$('#trucos-buscar').addEventListener('input',renderTrucos);
+/* IA con Gemini: clave solo en este móvil, nunca se sincroniza */
+let trucosIA=[];
+function claveGemini(){try{return localStorage.getItem(P+'gemini_key')||''}catch(e){return ''}}
+function pintaClave(){$('#ia-clave-msg').textContent=claveGemini()?
+ 'Clave guardada solo en este móvil. Puedes preguntar a la IA.':
+ 'Todavía no hay clave en este móvil: pega tu clave de Gemini y pulsa «Guardar clave». Los trucos de abajo funcionan sin clave.'}
+$('#ia-guardar-clave').onclick=()=>{
+ const v=$('#ia-clave').value.trim();
+ if(!/^(AIza[\w-]{20,}|AQ\.[\w-]{20,})$/.test(v)){$('#ia-clave-msg').textContent='Esa clave no parece de Gemini (debe empezar por AQ. o AIza).';return}
+ localStorage.setItem(P+'gemini_key',v);$('#ia-clave').value='';pintaClave();toast('Clave guardada solo en este móvil')};
+async function callGemini(prompt){
+ const key=claveGemini();
+ if(!key)throw new Error('SIN_CLAVE');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+  {method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.4,maxOutputTokens:4096}})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(r.status===429?'Has llegado al límite gratuito de Gemini por ahora. Prueba más tarde.':((d.error&&d.error.message)||('Error '+r.status)));
+ const txt=(((d.candidates||[])[0]||{}).content||{}).parts;
+ return txt?txt.map(p=>p.text||'').join(''):'';
+}
+const REGLAS_IA='Eres un experto práctico en limpieza y cuidado de la casa. Responde en español, claro y breve, para Chemari. Solo consejos seguros: nunca recomiendes mezclar lejía con amoniaco, vinagre u otros productos, ni mezclas peligrosas; avisa de probar en zona poco visible cuando aplique. Nada de productos milagro.';
+function muestraTrucosIA(lista){
+ trucosIA=lista;
+ $('#ia-resultado').innerHTML=lista.map((t,i)=>'<div class="truco ia-truco"><b>'+esc(t.titulo)+'</b><p>'+esc(t.texto)+'</p><button class="mini" data-guardartruco="'+i+'">⭐ Guardar este truco</button></div>').join('');
+}
+async function pideTrucosIA(prompt,espera){
+ const box=$('#ia-resultado');
+ if(!claveGemini()){box.innerHTML='<div class="card aviso">Falta tu clave de Gemini en este móvil. Pégala abajo y pulsa «Guardar clave en este móvil». Mientras tanto, los trucos recopilados de abajo funcionan sin clave.</div>';return}
+ box.innerHTML='<p class="hint">'+espera+'</p>';
+ try{
+  const txt=await callGemini(prompt+'\nResponde SOLO con JSON válido, sin texto fuera: {"trucos":[{"titulo":"...","texto":"..."}]}. Cada texto, 1-3 frases prácticas.');
+  const m=txt.match(/\{[\s\S]*\}/);
+  const d=JSON.parse(m?m[0]:txt);
+  const lista=(d.trucos||[]).filter(t=>t&&t.titulo&&t.texto).slice(0,8);
+  if(!lista.length)throw new Error('La IA no devolvió trucos. Prueba otra vez.');
+  muestraTrucosIA(lista);
+ }catch(e){box.innerHTML='<div class="card aviso">No se pudo: '+esc(e.message)+'</div>'}
+}
+$('#ia-preguntar').onclick=()=>{
+ const q=$('#ia-pregunta').value.trim();
+ if(!q){toast('Escribe tu pregunta');return}
+ pideTrucosIA(REGLAS_IA+'\nPregunta de Chemari: '+q+'\nDale de 1 a 4 trucos concretos para eso.','Preguntando a la IA…')};
+$('#ia-nuevos').onclick=()=>{
+ const yaTiene=TRUCOS.map(t=>t[1]).concat(trucosGuardados.map(t=>t.titulo)).join('; ');
+ pideTrucosIA(REGLAS_IA+'\nDame 6 trucos actualizados y poco conocidos de limpieza de la casa, ropa/colada, cocina, baños, cristales, olores, manchas, electrodomésticos u orden, variados de apartado. No repitas estos que ya tiene: '+yaTiene,'Buscando trucos nuevos…')};
+pintaClave();renderTrucos();
