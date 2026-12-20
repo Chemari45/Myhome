@@ -90,3 +90,5 @@ input:focus,select:focus{outline:3px solid #111;outline-offset:2px}
 .hechas-tit{color:#0d6e32}
 .hist{background:#d9f5e3;border-left:14px solid #159947}
 #toast.ok{background:#159947;color:#fff}
+
+.mini-hecha{min-width:0;padding:8px 12px;font-size:14px;border-radius:10px;margin-top:6px}

@@ -15,12 +15,12 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ZONAS_DEF=['Comedor','Balcón','Mi habitación','Habitación Daniel','Habitación chicas','Cocina','Fregadero','Mi WC','WC','General'];
 const TAREAS_DEF=[
  ['Comedor','Aspirar y fregar el comedor',4],['Comedor','Quitar el polvo de muebles y estanterías',7],['Comedor','Limpiar mesa y sillas',7],['Comedor','Limpiar cristales del comedor',30],['Comedor','Limpiar el sofá y cojines',14],
- ['Balcón','Barrer el balcón',7],['Balcón','Fregar el suelo del balcón',14],['Balcón','Regar las plantas del balcón',3],['Balcón','Limpiar barandilla y cristales del balcón',30],
+ ['Balcón','Barrer el balcón',14],['Balcón','Fregar el suelo del balcón',30],['Balcón','Regar las plantas del balcón',4],['Balcón','Limpiar barandilla y cristales del balcón',60],
  ['Mi habitación','Cambiar sábanas mi habitación',7],['Mi habitación','Aspirar mi habitación',7],['Mi habitación','Quitar el polvo y ordenar armario mi habitación',14],
  ['Habitación Daniel','Cambiar sábanas habitación Daniel',7],['Habitación Daniel','Aspirar habitación Daniel',7],['Habitación Daniel','Quitar el polvo y ordenar armario habitación Daniel',14],
  ['Habitación chicas','Cambiar sábanas habitación chicas',7],['Habitación chicas','Aspirar habitación chicas',7],['Habitación chicas','Quitar el polvo y ordenar armario habitación chicas',14],
  ['Cocina','Limpiar encimera y fogones',2],['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],['Cocina','Limpiar la campana y filtros',90],['Cocina','Limpiar armarios y cajones de cocina',30],
- ['Fregadero','Limpiar el fregadero',2],['Fregadero','Cambiar bayetas y estropajo',7],['Fregadero','Limpiar la zona del fregadero',4],
+ ['Fregadero','Limpiar el fregadero',14],['Fregadero','Cambiar bayetas y estropajo',14],['Fregadero','Limpiar la zona del fregadero',30],
  ['Mi WC','Limpiar mi WC a fondo',7],['Mi WC','Limpiar la ducha',7],['Mi WC','Cambiar toallas mi WC',4],['Mi WC','Limpiar espejo mi WC',7],
  ['WC','Limpiar WC a fondo',7],['WC','Limpiar la bañera',7],['WC','Cambiar toallas WC',4],['WC','Limpiar espejo WC',7],
  ['General','Sacar la basura y reciclaje',1],['General','Limpiar filtros del aire acondicionado',90],['General','Revisar caducidades de la despensa',30],['General','Limpiar puertas y pomos',30]
@@ -51,6 +51,13 @@ function cargar(){
   if(wc&&!tareas.some(t=>t.zona===wc.id&&/bañera/i.test(t.nombre)))
    tareas.push({id:uid(),nombre:'Limpiar la bañera',zona:wc.id,frec:7,quien:'Chemari',ultima:addDias(h,-2)});
   store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);store.set('wcRenombrados',true)}
+ if(zonas&&tareas&&!store.get('frecuenciasEspaciadas',false)){
+  /* Fregadero casi lleno y balcón pequeño: espaciar solo si siguen con la frecuencia de ejemplo */
+  const esp={'Limpiar el fregadero':[2,14],'Cambiar bayetas y estropajo':[7,14],'Limpiar la zona del fregadero':[4,30],
+   'Barrer el balcón':[7,14],'Fregar el suelo del balcón':[14,30],'Regar las plantas del balcón':[3,4],
+   'Limpiar barandilla y cristales del balcón':[30,60]};
+  tareas.forEach(t=>{const e=esp[t.nombre];if(e&&t.frec===e[0])t.frec=e[1]});
+  store.set('tareas',tareas);store.set('frecuenciasEspaciadas',true)}
  if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
@@ -65,8 +72,8 @@ function tarjeta(t,conZona){
  const[e,txt]=estado(t),hh=hechaHoy(t);
  return '<div class="tarea '+e+(hh?' hecha-hoy':'')+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
   '<span>'+(conZona?esc(zonaNombre(t.zona))+' · ':'')+'cada '+t.frec+' días'+(t.quien?' · '+esc(t.quien):'')+'</span>'+
-  '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t)):txt+' · última vez: '+fmt(t.ultima))+'</span></div>'+
-  '<button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' disabled':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button></div>';
+   '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t))+' · pulsa el botón verde para deshacer':txt+' · última vez: '+fmt(t.ultima))+'</span></div>'+
+  '<button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' title="Pulsa para deshacer"':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button></div>';
 }
 
 const fmtLargo=f=>{const x=new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return x.charAt(0).toUpperCase()+x.slice(1)};
@@ -86,7 +93,7 @@ function distribucion(dias){
  return mapa;
 }
 function listaPlan(l){
- return l.length?l.map(t=>'<div class="plan-tarea'+(hechaHoy(t)?' hecha-hoy':'')+'"><b>'+(hechaHoy(t)?'✔ ':'')+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días'+(hechaHoy(t)?' · hecha hoy':'')+'</span></div>').join('')
+ return l.length?l.map(t=>'<div class="plan-tarea'+(hechaHoy(t)?' hecha-hoy':'')+'"><b>'+(hechaHoy(t)?'✔ ':'')+esc(t.nombre)+'</b><span>'+esc(zonaNombre(t.zona))+' · cada '+t.frec+' días'+(hechaHoy(t)?' · hecha hoy':'')+'</span>'+(hechaHoy(t)?'<button class="hecha hecha-ok mini-hecha" data-hecha="'+t.id+'" title="Pulsa para deshacer">✔ Hecha hoy</button>':'')+'</div>').join('')
   :'<p class="hint">Nada este día. 🎉</p>';
 }
 let semanaDiaSel=0,mesDiaSel=0;
@@ -96,7 +103,7 @@ const mesCorto=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{month:'sho
 function detalleDia(f,l,hoy){
  const titulo=f===hoy?'Hoy · '+fmtLargo(f):fmtLargo(f);
  const hechas=f===hoy?historial.filter(x=>x.fecha===hoy):[];
- const hechasHtml=hechas.length?'<h3 class="hechas-tit">✔ Hechas hoy</h3>'+hechas.map(x=>'<div class="plan-tarea hecha-hoy"><b>✔ '+esc(x.tarea)+'</b><span>'+esc(x.zona)+' · hecha hoy</span></div>').join(''):'';
+ const hechasHtml=hechas.length?'<h3 class="hechas-tit">✔ Hechas hoy</h3>'+hechas.map(x=>{const t=tareas.find(y=>y.id===x.tareaId)||tareas.find(y=>y.nombre===x.tarea&&zonaNombre(y.zona)===x.zona);return '<div class="plan-tarea hecha-hoy"><b>✔ '+esc(x.tarea)+'</b><span>'+esc(x.zona)+' · hecha hoy</span>'+(t&&hechaHoy(t)?'<button class="hecha hecha-ok mini-hecha" data-hecha="'+t.id+'" title="Pulsa para deshacer">✔ Hecha hoy</button>':'')+'</div>'}).join(''):'';
  return '<div class="card dia'+(f===hoy?' dia-hoy':'')+'"><div class="dia-cab"><h3>'+titulo+'</h3><span class="cuenta">'+l.length+(l.length===1?' tarea':' tareas')+'</span></div>'+listaPlan(l)+hechasHtml+'</div>';
 }
 function renderPlan(){
@@ -137,16 +144,17 @@ function render(){
       const hh=hechaHoy(t);
       return '<div class="tarea '+e+(hh?' hecha-hoy':'')+'"><div class="t-info"><b>'+esc(t.nombre)+'</b>'+
       '<span>cada '+t.frec+' días'+(t.quien?' · '+esc(t.quien):'')+'</span>'+
-      '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t)):txt+' · última vez: '+fmt(t.ultima)+' · próxima: '+fmt(proxima(t)))+'</span></div>'+
-      '<div class="t-btns"><button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' disabled':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button>'+
+       '<span class="t-estado">'+(hh?'✔ Hecha hoy · próxima: '+fmt(proxima(t))+' · pulsa el botón verde para deshacer':txt+' · última vez: '+fmt(t.ultima)+' · próxima: '+fmt(proxima(t)))+'</span></div>'+
+      '<div class="t-btns"><button class="hecha'+(hh?' hecha-ok':'')+'" data-hecha="'+t.id+'"'+(hh?' title="Pulsa para deshacer"':'')+'>'+(hh?'✔ Hecha hoy':'✔ Hecha')+'</button>'+
       '<button class="mini" data-edit="'+t.id+'">Editar</button>'+
       '<button class="mini danger" data-del="'+t.id+'">Borrar</button></div></div>'}).join('')
      :'<p class="hint">Sin tareas en esta zona.</p>')+'</div>';
  }).join('');
  $('#t-zona').innerHTML=zonas.map(z=>'<option value="'+z.id+'">'+esc(z.nombre)+'</option>').join('');
  renderPlan();
- $('#hist-lista').innerHTML=historial.length?[...historial].reverse().slice(0,100).map(h=>
-   '<div class="hist"><span>'+fmt(h.fecha)+'</span><b>'+esc(h.tarea)+'</b><span class="hint">'+esc(h.zona)+(h.quien?' · '+esc(h.quien):'')+'</span></div>').join('')
+ $('#hist-lista').innerHTML=historial.length?[...historial].reverse().slice(0,100).map(h=>{
+   const t=h.fecha===hoyStr()?(tareas.find(y=>y.id===h.tareaId)||tareas.find(y=>y.nombre===h.tarea&&zonaNombre(y.zona)===h.zona)):null;
+   return '<div class="hist"><span>'+fmt(h.fecha)+'</span><b>'+esc(h.tarea)+'</b><span class="hint">'+esc(h.zona)+(h.quien?' · '+esc(h.quien):'')+'</span>'+(t&&hechaHoy(t)?'<button class="hecha hecha-ok mini-hecha" data-hecha="'+t.id+'" title="Pulsa para deshacer">✔ Hecha hoy</button>':'')+'</div>'}).join('')
   :'<p class="hint">Todavía no has marcado ninguna tarea como hecha.</p>';
 }
 function guardar(){store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);render()}
@@ -157,11 +165,23 @@ document.addEventListener('click',e=>{
  const h=e.target.closest('[data-hecha]'),d=e.target.closest('[data-del]'),
        ed=e.target.closest('[data-edit]'),dz=e.target.closest('[data-delzona]');
  if(h){const t=tareas.find(x=>x.id===h.dataset.hecha);if(!t||h.disabled)return;
-   t.ultima=hoyStr();historial.push({fecha:hoyStr(),tarea:t.nombre,zona:zonaNombre(t.zona),quien:'Chemari'});
+   if(hechaHoy(t)){ /* deshacer: vuelve a negro y a tocar hoy */
+     let anterior=t.ultimaAnterior||null;
+     for(let i=historial.length-1;i>=0;i--){const x=historial[i];
+       if(x.fecha===hoyStr()&&(x.tareaId===t.id||(x.tarea===t.nombre&&x.zona===zonaNombre(t.zona)))){
+         if(anterior==null&&x.anterior!==undefined)anterior=x.anterior;
+         historial.splice(i,1);break}}
+     t.ultima=anterior||addDias(hoyStr(),-t.frec);
+     if(diffDias(proxima(t),hoyStr())>0)t.ultima=addDias(hoyStr(),-t.frec); /* que vuelva a tocar hoy */
+     delete t.ultimaAnterior;
+     guardar();toast('↩ Deshecho: «'+t.nombre+'» vuelve a estar pendiente hoy.');return}
+   t.ultimaAnterior=t.ultima||null;
+   historial.push({fecha:hoyStr(),tarea:t.nombre,zona:zonaNombre(t.zona),quien:'Chemari',tareaId:t.id,anterior:t.ultimaAnterior});
+   t.ultima=hoyStr();
    store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);
    h.disabled=true;h.classList.add('hecha-ok');h.textContent='✔ ¡Hecha!';
    const card=h.closest('.tarea');if(card)card.classList.add('hecha-hoy');
-   toast(felicitacion()+' ✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t)),true);
+   toast(felicitacion()+' ✔ '+t.nombre+' hecha. Próxima: '+fmt(proxima(t))+' Si te has equivocado, pulsa el botón verde para deshacer.',true);
    setTimeout(render,1500)}
  if(d){const t=tareas.find(x=>x.id===d.dataset.del);
    if(t&&confirm('¿Borrar la tarea «'+t.nombre+'»?')){tareas=tareas.filter(x=>x.id!==t.id);guardar()}}
