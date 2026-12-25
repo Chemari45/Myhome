@@ -1,1 +1,16 @@
-{"background_color": "#ffd400", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "Casa de Chemari", "short_name": "Casa de Chemari", "start_url": ".", "theme_color": "#ffd400"}
+{
+ "background_color": "#ffd400",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "name": "Casa de Chemari",
+ "short_name": "Casa de Chemari",
+ "start_url": ".",
+ "theme_color": "#ffd400"
+}
