@@ -394,3 +394,5 @@ $('#ia-nuevos').onclick=()=>{
  const yaTiene=TRUCOS.map(t=>t[1]).concat(trucosGuardados.map(t=>t.titulo)).join('; ');
  pideTrucosIA(REGLAS_IA+'\nDame 6 trucos actualizados y poco conocidos de limpieza de la casa, ropa/colada, cocina, baños, cristales, olores, manchas, electrodomésticos u orden, variados de apartado. No repitas estos que ya tiene: '+yaTiene,'Buscando trucos nuevos…')};
 pintaClave();renderTrucos();
+
+const _btnRetrasar=document.getElementById('retrasar-dia');if(_btnRetrasar)_btnRetrasar.onclick=()=>{if(confirm('¿Retrasar todo el calendario un día?')){tareas.forEach(t=>{if(t.ultima)t.ultima=addDias(t.ultima,1)});guardar();toast('Calendario retrasado un día.',true)}};
