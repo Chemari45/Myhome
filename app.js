@@ -67,6 +67,12 @@ function cargar(){
  }
  if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
+
+ /* Como la Viejuno: el calendario se mueve con Chemari, no por fechas.
+    Si hay tareas vencidas, todo el plan se desplaza para que la más antigua toque hoy. */
+ const _h=hoyStr();let _min=null;
+ tareas.forEach(t=>{const p=proxima(t);if(diffDias(p,_h)<0&&(!_min||p<_min))_min=p});
+ if(_min){const salto=diffDias(_h,_min);tareas.forEach(t=>{if(t.ultima)t.ultima=addDias(t.ultima,salto)});store.set('tareas',tareas)}
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
 const proxima=t=>t.ultima?addDias(t.ultima,t.frec):hoyStr();
 const estado=t=>{const d=diffDias(proxima(t),hoyStr());return d<0?['vencida','Vencida hace '+(-d)+' día'+(d===-1?'':'s')]:d===0?['hoy','Toca hoy']:d<=2?['pronto','En '+d+' día'+(d===1?'':'s')]:['bien','El '+fmt(proxima(t))]};
