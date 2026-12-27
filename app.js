@@ -58,6 +58,13 @@ function cargar(){
    'Limpiar barandilla y cristales del balcón':[30,60]};
   tareas.forEach(t=>{const e=esp[t.nombre];if(e&&t.frec===e[0])t.frec=e[1]});
   store.set('tareas',tareas);store.set('frecuenciasEspaciadas',true)}
+
+ if(!store.get('inicioRepartido4dias',false)){
+  const h=hoyStr();
+  const vencidas=tareas.filter(t=>diffDias(proxima(t),h)<=0&&t.frec>1).sort((x,y)=>proxima(x).localeCompare(proxima(y)));
+  vencidas.forEach((t,i)=>{const dia=i%4;t.ultima=addDias(h,dia-t.frec)});
+  store.set('tareas',tareas);store.set('inicioRepartido4dias',true);
+ }
  if(!historial.length&&!store.get('repartido',false)){const h=hoyStr();tareas.forEach((t,i)=>{t.ultima=addDias(h,-t.frec+(i%Math.min(t.frec,14)))});store.set('tareas',tareas);store.set('repartido',true)}
 }
 const zonaNombre=id=>{const z=zonas.find(x=>x.id===id);return z?z.nombre:'General'};
