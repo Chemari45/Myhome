@@ -148,8 +148,9 @@ function render(){
  const orden=[...tareas].sort((a,b)=>proxima(a).localeCompare(proxima(b)));
  const tocan=orden.filter(t=>diffDias(proxima(t),hoyStr())<=0);
  const prox=orden.filter(t=>diffDias(proxima(t),hoyStr())>0).slice(0,8);
- $('#hoy-lista').innerHTML=tocan.length?tocan.map(t=>tarjeta(t,true)).join(''):
-  '<div class="card ok-card">🎉 Nada pendiente hoy. Todo al día.</div>';
+ const enInicio=historial.length<tareas.length;
+ $('#hoy-lista').innerHTML=(enInicio?'<div class="card"><b>🏁 Inicio</b><p class="hint">Estás en el plan de inicio, repartido en 4 días. El calendario se mueve contigo: hasta que no acabes el inicio, no avanza por fechas.</p></div>':'<div class="card"><b>📅 Calendario en marcha</b><p class="hint">Inicio acabado. Ahora manda el calendario; si un día no puedes, pulsa «Retrasar todo un día».</p></div>')+(tocan.length?tocan.map(t=>tarjeta(t,true)).join(''):
+  '<div class="card ok-card">🎉 Nada pendiente hoy. Todo al día.</div>');
  $('#proximas-lista').innerHTML=prox.length?prox.map(t=>tarjeta(t,true)).join(''):'<p class="hint">Sin tareas próximas.</p>';
  $('#zonas-lista').innerHTML=zonas.map(z=>{
    const ts=tareas.filter(t=>t.zona===z.id).sort((a,b)=>proxima(a).localeCompare(proxima(b)));
