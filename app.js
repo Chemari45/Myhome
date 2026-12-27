@@ -20,7 +20,7 @@ const TAREAS_DEF=[
  ['Habitación Daniel','Cambiar sábanas habitación Daniel',7],['Habitación Daniel','Aspirar habitación Daniel',7],['Habitación Daniel','Quitar el polvo y ordenar armario habitación Daniel',14],
  ['Habitación chicas','Cambiar sábanas habitación chicas',7],['Habitación chicas','Aspirar habitación chicas',7],['Habitación chicas','Quitar el polvo y ordenar armario habitación chicas',14],
  ['Cocina','Limpiar encimera y fogones',2],['Cocina','Fregar el suelo de la cocina',3],['Cocina','Limpiar el horno',30],['Cocina','Vaciar y limpiar la nevera',14],['Cocina','Limpiar la campana y filtros',90],['Cocina','Limpiar armarios y cajones de cocina',30],
- ['Fregadero','Limpiar el fregadero',14],['Fregadero','Cambiar bayetas y estropajo',14],['Fregadero','Limpiar la zona del fregadero',30],
+ ['Fregadero','Fregadero a fondo',14],['Fregadero','Cambiar bayetas y estropajo',14],['Fregadero','Limpiar la zona del fregadero',30],
  ['Mi WC','Limpiar mi WC a fondo',7],['Mi WC','Limpiar la ducha',7],['Mi WC','Cambiar toallas mi WC',4],['Mi WC','Limpiar espejo mi WC',7],
  ['WC','Limpiar WC a fondo',7],['WC','Limpiar la bañera',7],['WC','Cambiar toallas WC',4],['WC','Limpiar espejo WC',7],
  ['General','Sacar la basura y reciclaje',1],['General','Limpiar filtros del aire acondicionado',90],['General','Revisar caducidades de la despensa',30],['General','Limpiar puertas y pomos',30]
@@ -53,7 +53,7 @@ function cargar(){
   store.set('zonas',zonas);store.set('tareas',tareas);store.set('historial',historial);store.set('wcRenombrados',true)}
  if(zonas&&tareas&&!store.get('frecuenciasEspaciadas',false)){
   /* Fregadero casi lleno y balcón pequeño: espaciar solo si siguen con la frecuencia de ejemplo */
-  const esp={'Limpiar el fregadero':[2,14],'Cambiar bayetas y estropajo':[7,14],'Limpiar la zona del fregadero':[4,30],
+  const esp={'Fregadero a fondo':[2,14],'Cambiar bayetas y estropajo':[7,14],'Limpiar la zona del fregadero':[4,30],
    'Barrer el balcón':[7,14],'Fregar el suelo del balcón':[14,30],'Regar las plantas del balcón':[3,4],
    'Limpiar barandilla y cristales del balcón':[30,60]};
   tareas.forEach(t=>{const e=esp[t.nombre];if(e&&t.frec===e[0])t.frec=e[1]});
@@ -82,6 +82,11 @@ function cargar(){
   const h=hoyStr();
   tareas.forEach(t=>{if(t.frec>=30)t.ultima=addDias(h,7)});
   store.set('tareas',tareas);store.set('inicioSinLargas',true);
+ }
+
+ if(!store.get('fregaderoRenombrado',false)){
+  tareas.forEach(t=>{if(t.nombre==='Limpiar el fregadero')t.nombre='Fregadero a fondo'});
+  store.set('tareas',tareas);store.set('fregaderoRenombrado',true);
  }
  const inicioAcabado=historial.length>=tareas.length;
  if(_min&&!inicioAcabado){const salto=diffDias(_h,_min);tareas.forEach(t=>{if(t.ultima)t.ultima=addDias(t.ultima,salto)});store.set('tareas',tareas)}
