@@ -77,6 +77,12 @@ function cargar(){
   tareas.forEach(t=>{if(t.frec>1){t.ultima=addDias(h,(i%4)-t.frec);i++}});
   store.set('tareas',tareas);store.set('inicioRepartidoV2',true);
  }
+
+ if(!store.get('inicioSinLargas',false)){
+  const h=hoyStr();
+  tareas.forEach(t=>{if(t.frec>=30)t.ultima=addDias(h,7)});
+  store.set('tareas',tareas);store.set('inicioSinLargas',true);
+ }
  const inicioAcabado=historial.length>=tareas.length;
  if(_min&&!inicioAcabado){const salto=diffDias(_h,_min);tareas.forEach(t=>{if(t.ultima)t.ultima=addDias(t.ultima,salto)});store.set('tareas',tareas)}
 }
