@@ -71,6 +71,12 @@ function cargar(){
     Si hay tareas vencidas, todo el plan se desplaza para que la más antigua toque hoy. */
  const _h=hoyStr();let _min=null;
  tareas.forEach(t=>{const p=proxima(t);if(diffDias(p,_h)<0&&(!_min||p<_min))_min=p});
+
+ if(!store.get('inicioRepartidoV2',false)){
+  const h=hoyStr();let i=0;
+  tareas.forEach(t=>{if(t.frec>1){t.ultima=addDias(h,(i%4)-t.frec);i++}});
+  store.set('tareas',tareas);store.set('inicioRepartidoV2',true);
+ }
  const inicioAcabado=historial.length>=tareas.length;
  if(_min&&!inicioAcabado){const salto=diffDias(_h,_min);tareas.forEach(t=>{if(t.ultima)t.ultima=addDias(t.ultima,salto)});store.set('tareas',tareas)}
 }

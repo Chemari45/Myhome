@@ -1,4 +1,4 @@
-const CACHE='myhome-v20';const FILES=['./','index.html','app.css?v=20','app.js?v=20','sync.js?v=20','manifest.webmanifest','icon.svg'];
+const CACHE='myhome-v21';const FILES=['./','index.html','app.css?v=21','app.js?v=21','sync.js?v=21','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
